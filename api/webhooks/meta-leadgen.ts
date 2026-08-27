@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import getRawBody from "raw-body";
 import { getClientByPageId } from "../../lib/clients";
-import { fetchLeadData, flattenLeadFields } from "../../lib/meta";
+import { fetchLeadData, flattenLeadFields, fetchPageAccessToken } from "../../lib/meta";
 import { verifyMetaSignature } from "../../lib/verifySignature";
 import { mapLeadToIngestPayload } from "../../lib/mapLeadToIngest";
 
@@ -116,10 +116,21 @@ async function routeLead(pageId: string, leadgenId: string) {
 
   const { client, page } = match;
 
-  const pageAccessToken = process.env[client.pageAccessTokenEnvVar];
-  if (!pageAccessToken) {
+  const systemUserToken = process.env[client.pageAccessTokenEnvVar];
+  if (!systemUserToken) {
     console.error(
       `Missing env var ${client.pageAccessTokenEnvVar} for client ${client.name}.`
+    );
+    return;
+  }
+
+  let pageAccessToken: string;
+  try {
+    pageAccessToken = await fetchPageAccessToken(pageId, systemUserToken);
+  } catch (error) {
+    console.error(
+      `Failed to derive page access token for "${page.pageName}":`,
+      error
     );
     return;
   }

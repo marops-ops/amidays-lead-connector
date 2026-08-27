@@ -7,6 +7,41 @@
 
 const GRAPH_API_VERSION = "v25.0";
 
+/**
+ * Meta's "new Pages experience" rejects System User / user access tokens
+ * for several Page-level calls (confirmed the hard way: subscribed_apps
+ * returned "Page access token is required for this call"). The fix is to
+ * exchange the System User token for a page-specific token first, then use
+ * THAT for the actual leads_retrieval call.
+ */
+export async function fetchPageAccessToken(
+  pageId: string,
+  systemUserToken: string
+): Promise<string> {
+  const url = `https://graph.facebook.com/${GRAPH_API_VERSION}/${pageId}?fields=access_token&access_token=${encodeURIComponent(
+    systemUserToken
+  )}`;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(
+      `Failed to derive page access token for page ${pageId} (${response.status}): ${errorBody}`
+    );
+  }
+
+  const data = (await response.json()) as { access_token?: string };
+
+  if (!data.access_token) {
+    throw new Error(
+      `No access_token returned for page ${pageId} — check the System User has been granted access to this specific page.`
+    );
+  }
+
+  return data.access_token;
+}
+
 export interface RawLeadFieldData {
   name: string;
   values: string[];
