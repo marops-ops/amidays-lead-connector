@@ -1,0 +1,17 @@
+{
+  "name": "amidays-lead-connector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Central Meta (Facebook/Instagram) Lead Ads webhook receiver for Amidays. Routes incoming leads to the correct client's CRM based on which Facebook Page they came from.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@vercel/node": "^3.2.0",
+    "raw-body": "^2.5.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "@types/node": "^20.14.0"
+  }
+}
