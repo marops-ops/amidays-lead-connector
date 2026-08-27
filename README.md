@@ -18,9 +18,9 @@ Koden er skrevet og TypeScript-sjekket (kompilerer uten feil). Den er
 - [ ] 🔴 Opprett et nytt GitHub-repo (f.eks. `amidays-lead-connector`), push denne koden
 - [ ] 🔴 Opprett et nytt Vercel-prosjekt fra det repoet
 - [ ] 🔴 Sett alle miljøvariabler fra `.env.example` i Vercel Project Settings
-- [ ] 🔴 Finn RøhneSelmers Facebook Page ID og fyll inn `ROHNESELMER_PAGE_ID`
-- [ ] 🔴 Opprett en System User i Amidays' Business Manager, gi den tilgang til RøhneSelmers side, generer et **"Never expire"** Page Access Token → `ROHNESELMER_PAGE_ACCESS_TOKEN`
-- [ ] 🔴 Avklar `defaultLocationName`/`locationFieldName` i `lib/clients.ts` — ingest-endepunktet krever en gyldig lokasjon, og Meta-skjemaet sender den ikke automatisk
+- [x] Page ID-er for alle 5 av RøhneSelmers sider er lagt inn i `lib/clients.ts` (AS, Lillestrøm, Oslo, Drammen og Lier, Renault & Alpine)
+- [ ] 🔴 Opprett en System User i Amidays' Business Manager, gi den tilgang til **alle 5 sidene** (ikke bare én), generer ett **"Never expire"** Page Access Token → `ROHNESELMER_PAGE_ACCESS_TOKEN`
+- [ ] 🔴 **Uavklart lokasjonshull:** Kun 2 av 5 sider (Lillestrøm, Drammen og Lier) kan automatisk kobles til riktig avdeling. "RøhneSelmer AS", "Oslo" (dekker BÅDE Alnabru og Røa) og "Renault & Alpine" kan ikke det. Leads fra disse 3 sidene vil mangle lokasjon med mindre dere enten (a) legger et tilleggsspørsmål i Meta-skjemaet som spør hvilken avdeling, eller (b) bestemmer en annen løsning. Uten dette vil disse leadsene sannsynligvis avvises av CRM-et.
 - [ ] ⚠️ Verifiser at feltnavnene i `lib/mapLeadToIngest.ts` faktisk stemmer mot RøhneSelmer sitt ingest-endepunkt (ikke bekreftet mot kildekoden ennå)
 - [ ] Etter deploy: gå til Meta App Dashboard → Webhooks, legg til callback-URL (`https://<ditt-vercel-domene>/api/webhooks/meta-leadgen`) og samme verdi som `META_VERIFY_TOKEN`
 - [ ] Abonner på `leadgen`-feltet for RøhneSelmers side

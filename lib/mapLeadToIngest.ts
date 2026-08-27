@@ -1,4 +1,4 @@
-import { ClientConfig } from "./clients";
+import { ClientConfig, PageMapping } from "./clients";
 
 /**
  * ⚠️ VIKTIG: De eksakte feltnavnene RøhneSelmer sitt ingest-endepunkt
@@ -24,7 +24,8 @@ export interface IngestPayload {
 
 export function mapLeadToIngestPayload(
   fields: Record<string, string>,
-  client: ClientConfig
+  client: ClientConfig,
+  page: PageMapping
 ): IngestPayload {
   const fullName = fields["full_name"];
   const firstName =
@@ -33,10 +34,13 @@ export function mapLeadToIngestPayload(
     fields["last_name"] ??
     (fullName ? fullName.split(" ").slice(1).join(" ") : "");
 
+  // Prioritet: 1) siden selv sier hvilken lokasjon (Lillestrøm/Drammen og
+  // Lier), 2) et tilleggsspørsmål i skjemaet, 3) tom — som trolig feiler
+  // mot ingest-endepunktet og bør logges/varsles om (se clients.ts).
   const location =
+    page.defaultLocationName ||
     (client.locationFieldName && fields[client.locationFieldName]) ||
-    client.defaultLocationName ||
-    ""; // 🔴 tom streng her vil sannsynligvis feile mot ingest-endepunktet — se advarsel i clients.ts
+    "";
 
   return {
     firstName,

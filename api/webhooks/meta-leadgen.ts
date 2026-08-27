@@ -105,14 +105,16 @@ async function processEntries(body: any) {
 }
 
 async function routeLead(pageId: string, leadgenId: string) {
-  const client = getClientByPageId(pageId);
+  const match = getClientByPageId(pageId);
 
-  if (!client) {
+  if (!match) {
     console.warn(
       `Received lead from unknown Page ID ${pageId} — no client configured in lib/clients.ts.`
     );
     return;
   }
+
+  const { client, page } = match;
 
   const pageAccessToken = process.env[client.pageAccessTokenEnvVar];
   if (!pageAccessToken) {
@@ -124,7 +126,13 @@ async function routeLead(pageId: string, leadgenId: string) {
 
   const rawLead = await fetchLeadData(leadgenId, pageAccessToken);
   const fields = flattenLeadFields(rawLead.field_data);
-  const payload = mapLeadToIngestPayload(fields, client);
+  const payload = mapLeadToIngestPayload(fields, client, page);
+
+  if (!payload.location) {
+    console.warn(
+      `Lead from "${page.pageName}" has no resolvable location — sending anyway, but this will likely be rejected by the CRM ingest endpoint. Needs a form question or manual handling.`
+    );
+  }
 
   const ingestApiKey = process.env[client.ingestApiKeyEnvVar];
   if (!ingestApiKey) {
